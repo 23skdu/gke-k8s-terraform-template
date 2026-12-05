@@ -3,9 +3,16 @@ resource "google_storage_bucket" "tf_state" {
   name                        = "${var.bucket_name}-${var.environment}"
   location                    = var.region
   project                     = var.project
-  force_destroy               = false
+  force_destroy               = var.force_destroy
   uniform_bucket_level_access = true
   public_access_prevention    = "enforced"
+
+  dynamic "encryption" {
+    for_each = var.kms_key_name == null ? [] : [1]
+    content {
+      default_kms_key_name = var.kms_key_name
+    }
+  }
 
   versioning {
     enabled = true

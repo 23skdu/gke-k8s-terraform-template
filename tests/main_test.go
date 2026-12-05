@@ -227,6 +227,9 @@ func GetTerraformOptions(t *testing.T) *terraform.Options {
 			"enable_binary_authorization": false,
 			"secrets":                     map[string]string{},
 			"state_bucket_name":           "tf-state",
+			"kms_key_ring_name":           "gke-keyring",
+			"kms_key_name":                "gke-cmek",
+			"kms_rotation_period_days":    90,
 		},
 	}
 }

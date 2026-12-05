@@ -241,3 +241,37 @@ func TestMonitoringAlertPolicies(t *testing.T) {
 	retention := requireAttr(t, plan, "module.monitoring.google_logging_project_bucket_config.default", "retention_days")
 	assert.Equal(t, float64(30), requireFloat(t, retention), "log bucket retention must be 30 days")
 }
+
+func TestKMSCMEKExists(t *testing.T) {
+	t.Parallel()
+	plan := SharedPlan(t)
+
+	ring := requireAttr(t, plan, "module.kms.google_kms_key_ring.main", "name")
+	assert.Equal(t, "gke-keyring-test", ring, "key ring name must include environment")
+
+	key := requireAttr(t, plan, "module.kms.google_kms_crypto_key.main", "name")
+	assert.Equal(t, "gke-cmek-test", key, "crypto key name must include environment")
+
+	rotation := requireAttr(t, plan, "module.kms.google_kms_crypto_key.main", "rotation_period")
+	assert.Equal(t, "7776000s", rotation, "rotation period must be 90 days")
+
+	purpose := requireAttr(t, plan, "module.kms.google_kms_crypto_key.main", "purpose")
+	assert.Equal(t, "ENCRYPT_DECRYPT", purpose, "CMEK purpose must be ENCRYPT_DECRYPT")
+}
+
+func TestStateBucketCMEK(t *testing.T) {
+	t.Parallel()
+	plan := SharedPlan(t)
+
+	bucket := requireAttr(t, plan, "module.statebucket.google_storage_bucket.tf_state", "name")
+	assert.Equal(t, "tf-state-test", bucket, "state bucket name must include environment")
+
+	res := plan.ResourcePlannedValuesMap["module.statebucket.google_storage_bucket.tf_state"]
+	require.NotNil(t, res, "state bucket resource must exist")
+	encryption, ok := res.AttributeValues["encryption"]
+	require.True(t, ok, "state bucket must have encryption attribute")
+	blocks, ok := encryption.([]interface{})
+	require.True(t, ok && len(blocks) > 0, "state bucket encryption block must be present")
+	block := blocks[0].(map[string]interface{})
+	assert.NotEmpty(t, block["default_kms_key_name"], "state bucket must be encrypted with CMEK")
+}

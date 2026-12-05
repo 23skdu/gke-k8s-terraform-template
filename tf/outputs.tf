@@ -49,3 +49,19 @@ output "state_bucket_name" {
   description = "GCS state bucket name"
   value       = module.statebucket.bucket_name
 }
+
+
+output "kms_key_ring_id" {
+  description = "KMS key ring ID for CMEK"
+  value       = module.kms.key_ring_id
+}
+
+output "kms_crypto_key_id" {
+  description = "KMS crypto key ID used for state bucket CMEK"
+  value       = module.kms.crypto_key_id
+}
+
+output "kms_rotation_period_days" {
+  description = "CMEK rotation period in days"
+  value       = module.kms.rotation_period_days
+}

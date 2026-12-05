@@ -308,3 +308,22 @@ variable "state_bucket_name" {
     error_message = "Bucket name must be 3-63 characters, lowercase letters, digits, dots, hyphens, underscores."
   }
 }
+
+variable "kms_key_ring_name" {
+  description = "KMS key ring name prefix for CMEK"
+  type        = string
+  default     = "gke-keyring"
+}
+
+variable "kms_key_name" {
+  description = "KMS crypto key name prefix for CMEK"
+  type        = string
+  default     = "gke-cmek"
+}
+
+variable "kms_rotation_period_days" {
+  description = "CMEK rotation period in days (KEK rotation; apps rewrap DEKs for PQC hybrid envelopes)"
+  type        = number
+  default     = 90
+}
+

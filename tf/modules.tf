@@ -1,11 +1,24 @@
+# KMS (CMEK for state bucket / PQC-ready key management)
+module "kms" {
+  source = "../modules/kms"
+
+  project              = var.project
+  location             = var.region
+  environment          = var.environment
+  key_ring_name        = var.kms_key_ring_name
+  key_name             = var.kms_key_name
+  rotation_period_days = var.kms_rotation_period_days
+}
+
 # State bucket
 module "statebucket" {
   source = "../modules/statebucket"
 
-  project     = var.project
-  region      = var.region
-  bucket_name = var.state_bucket_name
-  environment = var.environment
+  project      = var.project
+  region       = var.region
+  bucket_name  = var.state_bucket_name
+  environment  = var.environment
+  kms_key_name = module.kms.crypto_key_id
 }
 
 # Networking
